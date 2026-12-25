@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Космический Кликер: Эволюция</title>
+    <script src="https://yandex.ru"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at top, #1b2735 0%, #090a0f 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            text-align: center;
+            padding: 12px 15px 8px;
+            background: rgba(0, 0, 0, 0.35);
+            flex-shrink: 0;
+            position: relative;
+        }
+        .sound-btn {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .score-title {
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            color: #a0a0c0;
+            margin: 0;
+        }
+        .score-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #ffd700;
+            margin: 2px 0;
+            text-shadow: 0 2px 12px rgba(255, 215, 0, 0.45);
+        }
+        .stats {
+            font-size: 13px;
+            color: #4ecca3;
+            font-weight: 600;
+        }
+        .evo-box {
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 5px 10px;
+        }
+        .evo-label {
+            font-size: 11px;
+            color: #d0d8e8;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        .evo-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .evo-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4ecca3, #ffd700);
+            transition: width 0.2s ease;
+        }
+        .click-area {
+            flex: 1;
+            min-height: 185px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .click-btn {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b);
+            border: 6px solid #ff8787;
+            box-shadow: 0 0 35px rgba(255, 107, 107, 0.55), inset 0 -10px 20px rgba(0,0,0,0.35);
+            font-size: 68px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.07s ease, background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+        .click-btn:active {
+            transform: scale(0.91);
+        }
+        .floating-text {
+            position: absolute;
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            pointer-events: none;
+            animation: floatUp 0.75s ease-out forwards;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.7);
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-75px) scale(1.25); }
+        }
+        .shop-wrapper {
+            background: #0f2544;
+            border-top-left-radius: 22px;
+            border-top-right-radius: 22px;
+            padding: 12px 14px 8px;
+            display: flex;
+            flex-direction: column;
+            height: 47%;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.5);
+        }
+        .reward-btn {
+            background: linear-gradient(90deg, #f39c12, #e67e22);
+            border: none;
+            border-radius: 12px;
+            padding: 11px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.4);
+        }
+        .reward-btn:disabled {
+            background: #2c3e50;
+            box-shadow: none;
+        }
+        .shop-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8fa8c8;
+            margin: 0 0 6px 4px;
+            flex-shrink: 0;
+        }
+        .shop-list {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-bottom: 14px;
+            touch-action: pan-y;
+        }
+        .upgrade-card {
+            background: #161b2e;
+            border: 2px solid #4ecca3;
+            border-radius: 13px;
+            padding: 9px 12px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            text-align: left;
+        }
+        .upgrade-card:disabled {
+            border-color: #2f3852;
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .upgrade-card:active:not(:disabled) {
+            background: #232a47;
+        }
+        .upg-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .upg-name {
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .upg-desc {
+            font-size: 12px;
+            color: #4ecca3;
+        }
+        .upg-lvl {
+            font-size: 11px;
+            color: #a0a0c0;
+        }
+        .upg-price {
+            background: rgba(255, 215, 0, 0.15);
+            border: 1px solid #ffd700;
+            color: #ffd700;
+            padding: 6px 9px;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 13px;
+            min-width: 72px;
+            text-align: center;
+        }
+        .upgrade-card:disabled .upg-price {
+            border-color: #555;
+            color: #999;
+            background: transparent;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="sound-btn" id="sound-btn">🔊</button>
+        <p class="score-title">ЭНЕРГИЯ КОСМОСА</p>
+        <div class="score-value" id="score">0</div>
+        <div class="stats">
+            Клик: +<span id="click-power">1</span> | Авто: +<span id="auto-power">0</span>/сек
+        </div>
+        <div class="evo-box">
+            <div class="evo-label">
+                <span id="evo-name">Этап 1: Бумажный планер</span>
+                <span id="evo-next">След.: 500</span>
+            </div>
+            <div class="evo-bar-bg">
+                <div class="evo-bar-fill" id="evo-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="click-area" id="click-area">
+        <div class="click-btn" id="click-btn">🛩️</div>
+    </div>
+
+    <div class="shop-wrapper">
+        <button class="reward-btn" id="reward-btn">
+            🎬 Бонус x2 на 1 минуту (Реклама)
+        </button>
+        <div class="shop-title">Магазин улучшений (12 уровней)</div>
+        <div class="shop-list" id="shop-list"></div>
+    </div>
+    <script>
+        // 8 этапов эволюции кнопки (меняется иконка, цвет и свечение)
+        const EVOLUTIONS = [
+            { min: 0, icon: '🛩️', name: 'Этап 1: Учебный планер', bg: 'radial-gradient(circle at 30% 30%, #6c7a89, #34495e)', border: '#95a5a6', shadow: 'rgba(149, 165, 166, 0.5)' },
+            { min: 500, icon: '🚀', name: 'Этап 2: Первая ракета', bg: 'radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b)', border: '#ff8787', shadow: 'rgba(255, 107, 107, 0.55)' },
+            { min: 5000, icon: '🛰️', name: 'Этап 3: Спутник связи', bg: 'radial-gradient(circle at 30% 30%, #3498db, #1f618d)', border: '#5dade2', shadow: 'rgba(52, 152, 219, 0.55)' },
+            { min: 35000, icon: '🛸', name: 'Этап 4: Плазменный диск', bg: 'radial-gradient(circle at 30% 30%, #2ecc71, #1e8449)', border: '#58d68d', shadow: 'rgba(46, 204, 113, 0.55)' },
+            { min: 250000, icon: '☄️', name: 'Этап 5: Звёздный крейсер', bg: 'radial-gradient(circle at 30% 30%, #e67e22, #a04000)', border: '#f0b27a', shadow: 'rgba(230, 126, 34, 0.6)' },
+            { min: 2000000, icon: '🪐', name: 'Этап 6: Кольца Сатурна', bg: 'radial-gradient(circle at 30% 30%, #9b59b6, #5b2c6f)', border: '#bb8fce', shadow: 'rgba(155, 89, 182, 0.6)' },
+            { min: 15000000, icon: '☀️', name: 'Этап 7: Сердце Звезды', bg: 'radial-gradient(circle at 30% 30%, #f1c40f, #b7950b)', border: '#f9e79f', shadow: 'rgba(241, 196, 15, 0.7)' },
+            { min: 100000000, icon: '🌌', name: 'Этап 8: Повелитель Галактики', bg: 'radial-gradient(circle at 30% 30%, #00f2fe, #4facfe)', border: '#a1c4fd', shadow: 'rgba(0, 242, 254, 0.75)' }
+        ];
+
+        // 12 ступеней прокачки (каждая дороже и мощнее предыдущей)
+        const UPGRADES_CONFIG = [
+            { id: 'u1', name: '🔧 Усиленный корпус', type: 'click', bonus: 1, baseCost: 15, mult: 1.42 },
+            { id: 'u2', name: '🤖 Дрон-разведчик', type: 'auto', bonus: 2, baseCost: 50, mult: 1.45 },
+            { id: 'u3', name: '⚡ Ионный ускоритель', type: 'click', bonus: 6, baseCost: 220, mult: 1.48 },
+            { id: 'u4', name: '📡 Солнечный парус', type: 'auto', bonus: 18, baseCost: 850, mult: 1.50 },
+            { id: 'u5', name: '🔋 Плазменный турбоблок', type: 'click', bonus: 55, baseCost: 3200, mult: 1.52 },
+            { id: 'u6', name: '🛰️ Орбитальный завод', type: 'auto', bonus: 160, baseCost: 12000, mult: 1.55 },
+            { id: 'u7', name: '💎 Кристалл антиматерии', type: 'click', bonus: 480, baseCost: 45000, mult: 1.58 },
+            { id: 'u8', name: '🌑 Лунная база добычи', type: 'auto', bonus: 1400, baseCost: 180000, mult: 1.60 },
+            { id: 'u9', name: '🔥 Термоядерный синтез', type: 'click', bonus: 4200, baseCost: 750000, mult: 1.62 },
+            { id: 'u10', name: '🪐 Флот терраформеров', type: 'auto', bonus: 12500, baseCost: 3000000, mult: 1.65 },
+            { id: 'u11', name: '🌀 Квантовый детонатор', type: 'click', bonus: 38000, baseCost: 14000000, mult: 1.68 },
+            { id: 'u12', name: '✨ Сфера Дайсона', type: 'auto', bonus: 115000, baseCost: 65000000, mult: 1.70 }
+        ];
+
+        let gameData = { score: 0, levels: {} };
+        let multiplier = 1;
+        let soundEnabled = true;
+        let audioCtx = null;
+        let ysdk = null;
+        let player = null;
+
+        const scoreEl = document.getElementById('score');
+        const clickPowerEl = document.getElementById('click-power');
+        const autoPowerEl = document.getElementById('auto-power');
+        const evoNameEl = document.getElementById('evo-name');
+        const evoNextEl = document.getElementById('evo-next');
+        const evoBarEl = document.getElementById('evo-bar');
+        const shopListEl = document.getElementById('shop-list');
+        const rewardBtn = document.getElementById('reward-btn');
+        const clickBtn = document.getElementById('click-btn');
+        const clickArea = document.getElementById('click-area');
+        const soundBtn = document.getElementById('sound-btn');
+
+        // Синтезатор звуков (без внешних файлов)
+        function playTone(freq, type, duration) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.5, audioCtx.currentTime + duration);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        soundBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        });
+
+        function formatNumber(num) {
+            num = Math.floor(num);
+            if (num < 1000) return num;
+            if (num < 1e6) return (num / 1e3).toFixed(1).replace('.0', '') + 'K';
+            if (num < 1e9) return (num / 1e6).toFixed(2).replace('.00', '') + 'M';
+            if (num < 1e12) return (num / 1e9).toFixed(2).replace('.00', '') + 'B';
+            return (num / 1e12).toFixed(2).replace('.00', '') + 'T';
+        }
+
+        function getUpgradeCost(upg) {
+            const lvl = gameData.levels[upg.id] || 0;
+            return Math.floor(upg.baseCost * Math.pow(upg.mult, lvl));
+        }
+
+        function getStats() {
+            let clickPower = 1;
+            let autoPower = 0;
+            UPGRADES_CONFIG.forEach(upg => {
+                const lvl = gameData.levels[upg.id] || 0;
+                if (upg.type === 'click') clickPower += upg.bonus * lvl;
+                if (upg.type === 'auto') autoPower += upg.bonus * lvl;
+            });
+            return { clickPower, autoPower };
+        }
+
+        // Обновление внешнего вида кнопки по прогрессу
+        function updateEvolution() {
+            let currentIdx = 0;
+            for (let i = EVOLUTIONS.length - 1; i >= 0; i--) {
+                if (gameData.score >= EVOLUTIONS[i].min) {
+                    currentIdx = i;
+                    break;
+                }
+            }
+            const curr = EVOLUTIONS[currentIdx];
+            const next = EVOLUTIONS[currentIdx + 1];
+
+            if (clickBtn.textContent !== curr.icon) {
+                clickBtn.textContent = curr.icon;
+                clickBtn.style.background = curr.bg;
+                clickBtn.style.borderColor = curr.border;
+                clickBtn.style.boxShadow = '0 0 35px ' + curr.shadow + ', inset 0 -10px 20px rgba(0,0,0,0.35)';
+            }
+
+            evoNameEl.textContent = curr.name;
+            if (next) {
+                evoNextEl.textContent = 'След.: ' + formatNumber(next.min);
+                const pct = Math.min(100, Math.max(0, ((gameData.score - curr.min) / (next.min - curr.min)) * 100));
+                evoBarEl.style.width = pct + '%';
+            } else {
+                evoNextEl.textContent = 'МАКС. УРОВЕНЬ';
+                evoBarEl.style.width = '100%';
+            }
+        }
+
+        function buildShop() {
+            shopListEl.innerHTML = '';
+            UPGRADES_CONFIG.forEach(upg => {
+                const btn = document.createElement('button');
+                btn.className = 'upgrade-card';
+                btn.id = 'btn-' + upg.id;
+                const bonusText = upg.type === 'click' ? '+' + formatNumber(upg.bonus) + ' к клику' : '+' + formatNumber(upg.bonus) + '/сек';
+                btn.innerHTML = '<div class="upg-info"><span class="upg-name">' + upg.name + ' <span class="upg-lvl" id="lvl-' + upg.id + '">(Ур. 0)</span></span><span class="upg-desc">' + bonusText + '</span></div><div class="upg-price" id="price-' + upg.id + '">0</div>';
+                btn.addEventListener('click', () => buyUpgrade(upg));
+                shopListEl.appendChild(btn);
+            });
+        }
+
+        function buyUpgrade(upg) {
+            const cost = getUpgradeCost(upg);
+            if (gameData.score >= cost) {
+                gameData.score -= cost;
+                gameData.levels[upg.id] = (gameData.levels[upg.id] || 0) + 1;
+                playTone(520, 'triangle', 0.14);
+                if (navigator.vibrate) navigator.vibrate(25);
+                updateUI();
+                saveGame();
+            }
+        }
+
+        function updateUI() {
+            const stats = getStats();
+            scoreEl.textContent = formatNumber(gameData.score);
+            clickPowerEl.textContent = formatNumber(stats.clickPower * multiplier);
+            autoPowerEl.textContent = formatNumber(stats.autoPower * multiplier);
+            updateEvolution();
+
+            UPGRADES_CONFIG.forEach(upg => {
+                const cost = getUpgradeCost(upg);
+                const lvl = gameData.levels[upg.id] || 0;
+                const btn = document.getElementById('btn-' + upg.id);
+                if (btn) {
+                    document.getElementById('lvl-' + upg.id).textContent = '(Ур. ' + lvl + ')';
+                    document.getElementById('price-' + upg.id).textContent = formatNumber(cost);
+                    btn.disabled = gameData.score < cost;
+                }
+            });
+        }
+
+        if (typeof YaGames !== 'undefined') {
+            YaGames.init().then(_ysdk => {
+                ysdk = _ysdk;
+                if (ysdk.features && ysdk.features.LoadingAPI) ysdk.features.LoadingAPI.ready();
+                showFullscreenAd();
+                initPlayer();
+            }).catch(() => {});
+        }
+
+        function initPlayer() {
+            ysdk.getPlayer({ scopes: false }).then(_player => {
+                player = _player;
+                return player.getData();
+            }).then(data => {
+                if (data && data.score !== undefined) {
+                    gameData.score = data.score;
+                    if (data.levels) gameData.levels = Object.assign(gameData.levels, data.levels);
+                    updateUI();
+                }
+            }).catch(() => {});
+        }
+
+        function saveGame() {
+            if (player) player.setData(gameData).catch(() => {});
+            localStorage.setItem('spaceClickerEvoV3', JSON.stringify(gameData));
+        }
+
+        const localSave = localStorage.getItem('spaceClickerEvoV3');
+        if (localSave) {
+            try {
+                const parsed = JSON.parse(localSave);
+                gameData.score = parsed.score || 0;
+                if (parsed.levels) gameData.levels = Object.assign(gameData.levels, parsed.levels);
+            } catch (e) {}
+        }
+
+        function showFullscreenAd() {
+            if (!ysdk) return;
+            ysdk.adv.showFullscreenAdv({ callbacks: { onClose: () => {}, onError: () => {} } });
+        }
+
+        rewardBtn.addEventListener('click', () => {
+            if (!ysdk) { activateBonus(); return; }
+            ysdk.adv.showRewardedVideo({ callbacks: { onRewarded: () => activateBonus(), onError: () => {} } });
+        });
+
+        function activateBonus() {
+            if (multiplier > 1) return;
+            multiplier = 2;
+            rewardBtn.disabled = true;
+            playTone(680, 'sine', 0.25);
+            let timeLeft = 60;
+
+            const timer = setInterval(() => {
+                rewardBtn.textContent = '🔥 Бонус x2 активен: ' + timeLeft + 'с';
+                timeLeft--;
+                if (timeLeft < 0) {
+                    clearInterval(timer);
+                    multiplier = 1;
+                    rewardBtn.disabled = false;
+                    rewardBtn.textContent = '🎬 Бонус x2 на 1 минуту (Реклама)';
+                    updateUI();
+                }
+            }, 1000);
+            updateUI();
+        }
+
+        clickBtn.addEventListener('pointerdown', (e) => {
+            const stats = getStats();
+            const earned = stats.clickPower * multiplier;
+            gameData.score += earned;
+            playTone(300 + Math.random() * 80, 'sine', 0.06);
+            if (navigator.vibrate) navigator.vibrate(15);
+
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.textContent = '+' + formatNumber(earned);
+            const rect = clickArea.getBoundingClientRect();
+            el.style.left = (e.clientX - rect.left - 25) + 'px';
+            el.style.top = (e.clientY - rect.top - 25) + 'px';
+            clickArea.appendChild(el);
+            setTimeout(() => el.remove(), 750);
+
+            updateUI();
+        });
+
+        setInterval(() => {
+            const stats = getStats();
+            if (stats.autoPower > 0) {
+                gameData.score += stats.autoPower * multiplier;
+                updateUI();
+            }
+        }, 1000);
+
+        setInterval(saveGame, 15000);
+        setInterval(showFullscreenAd, 180000);
+
+        buildShop();
+        updateUI();
+    </script>
+</body>
+</html>
